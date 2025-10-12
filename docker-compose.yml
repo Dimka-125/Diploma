@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: cloud-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cloud_db
+      MYSQL_USER: cloud_user
+      MYSQL_PASSWORD: cloud_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    container_name: cloud-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - storage:/storage
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/cloud_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: cloud_user
+      SPRING_DATASOURCE_PASSWORD: cloud_pass
+
+volumes:
+  dbdata:
+  storage:
