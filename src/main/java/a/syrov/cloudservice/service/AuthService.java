@@ -3,12 +3,14 @@ package a.syrov.cloudservice.service;
 import a.syrov.cloudservice.entity.User;
 import a.syrov.cloudservice.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -27,7 +29,7 @@ public class AuthService {
         u.setToken(token);
         users.save(u);
 
-        System.out.println(">>> LOGIN user=" + login + " token=" + token);
+        log.info("LOGIN user={} token={}", login, token);
         return token;
     }
 
@@ -40,13 +42,13 @@ public class AuthService {
     }
 
     public User getByLogin(String login) {
-        System.out.println(">>> GET_BY_LOGIN " + login);
+        log.debug("GET_BY_LOGIN {}", login);
         return users.findByLogin(login)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
     }
 
     public User getByToken(String token) {
-        System.out.println(">>> GET_BY_TOKEN " + token);
+        log.debug("GET_BY_TOKEN {}", token);
         return users.findByToken(token)
                 .orElseThrow(() -> new SecurityException("Unauthorized"));
     }

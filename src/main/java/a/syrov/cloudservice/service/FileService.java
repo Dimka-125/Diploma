@@ -5,6 +5,7 @@ import a.syrov.cloudservice.entity.User;
 import a.syrov.cloudservice.repo.FileMetaRepository;
 import a.syrov.cloudservice.storage.FileStorage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -12,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileService {
@@ -50,7 +52,7 @@ public class FileService {
         try {
             storage.delete(userFolder(user), filename);
         } catch (IOException e) {
-            System.out.println("Warning: file not found on disk, skipping delete: " + filename);
+            log.warn("File not found on disk, skipping delete: {}", filename);
         }
 
         files.deleteByUserAndFilename(user, filename);
@@ -66,7 +68,7 @@ public class FileService {
         try {
             storage.rename(userFolder(user), filename, newName);
         } catch (IOException e) {
-            System.out.println("File not found on disk, renaming only DB: " + filename);
+            log.warn("File not found on disk, renaming only DB: {}", filename);
         }
 
         meta.setFilename(newName);

@@ -1,16 +1,17 @@
 package a.syrov.cloudservice.controller;
 
-import a.syrov.cloudservice.entity.FileMeta;
 import a.syrov.cloudservice.entity.User;
 import a.syrov.cloudservice.service.AuthService;
 import a.syrov.cloudservice.service.FileService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public class ListController {
                 "size", (int) f.getSizeBytes()
         )).toList();
 
-        System.out.println(">>> LIST user=" + login + " count=" + result.size());
+        log.info("LIST user={} count={}", login, result.size());
         return ResponseEntity.ok(result);
     }
 }

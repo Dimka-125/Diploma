@@ -6,6 +6,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,6 +22,7 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 import java.io.IOException;
 import java.util.List;
 
+@Slf4j
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -42,9 +44,7 @@ public class SecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/login", "/logout").permitAll()
-
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new TokenFilter(authService), BasicAuthenticationFilter.class);
@@ -52,6 +52,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    @Slf4j
     static class TokenFilter extends BasicAuthenticationFilter {
         private final AuthService auth;
 
@@ -65,7 +66,7 @@ public class SecurityConfig {
                 throws IOException, ServletException {
 
             String path = req.getRequestURI();
-            System.out.println(">>> Filter: incoming request " + path);
+            log.debug("Filter: incoming request {}", path);
 
             if (path.contains("/swagger") || path.contains("/v3") ||
                     path.endsWith("/login") || path.endsWith("/logout")) {
@@ -74,7 +75,7 @@ public class SecurityConfig {
             }
 
             String token = req.getHeader("auth-token");
-            System.out.println(">>> Filter: header auth-token = " + token);
+            log.debug("Filter: header auth-token = {}", token);
 
             if (token == null || token.isBlank()) {
                 res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing auth-token header");
@@ -85,7 +86,7 @@ public class SecurityConfig {
                 token = token.substring(7).trim();
             }
 
-            System.out.println(">>> Filter: cleaned token = " + token);
+            log.debug("Filter: cleaned token = {}", token);
 
             try {
                 var user = auth.getByToken(token);
@@ -97,7 +98,7 @@ public class SecurityConfig {
                 SecurityContextHolder.getContext().setAuthentication(authn);
                 chain.doFilter(req, res);
             } catch (SecurityException e) {
-                System.out.println(">>> Filter: invalid token -> " + e.getMessage());
+                log.warn("Invalid token: {}", e.getMessage());
                 res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
             }
         }

@@ -6,6 +6,7 @@ import a.syrov.cloudservice.service.AuthService;
 import a.syrov.cloudservice.service.FileService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
+@Slf4j
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
@@ -36,14 +38,14 @@ public class FileController {
             }
 
             files.upload(u, filename, file);
-            System.out.println(">>> FILE UPLOAD user=" + login + " file=" + filename);
+            log.info("FILE UPLOAD user={} file={}", login, filename);
             return ResponseEntity.ok().build();
 
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorResponse("Unauthorized error", 401));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Ошибка при загрузке файла", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Error upload file", 500));
         }
@@ -66,6 +68,7 @@ public class FileController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorResponse("Unauthorized error", 401));
         } catch (Exception e) {
+            log.error("Ошибка при скачивании файла", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Error upload file", 500));
         }
@@ -87,7 +90,7 @@ public class FileController {
             try {
                 files.delete(u, filename);
             } catch (IOException e) {
-                System.out.println("File missing on disk, deleted only DB record.");
+                log.warn("File missing on disk, deleted only DB record: {}", filename);
             }
 
             return ResponseEntity.ok().build();
@@ -96,7 +99,7 @@ public class FileController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorResponse("Unauthorized error", 401));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Ошибка при удалении файла", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Error delete file", 500));
         }
@@ -114,7 +117,6 @@ public class FileController {
             String login = (String) authn.getPrincipal();
             User u = auth.getByLogin(login);
 
-            // определяем новое имя
             String newName = null;
             if (body != null) {
                 if (body.getName() != null && !body.getName().isBlank()) {
@@ -126,21 +128,20 @@ public class FileController {
                 newName = formName;
             }
 
-            // если фронт ничего не передал, просто вернем 200 и всё
             if (newName == null || newName.isBlank()) {
-                System.out.println("PUT /file — empty name received, ignoring rename");
+                log.debug("PUT /file — empty name received, ignoring rename");
                 return ResponseEntity.ok().build();
             }
 
             files.rename(u, filename, newName);
-            System.out.println(">>> FILE RENAME user=" + login + " " + filename + " -> " + newName);
+            log.info("FILE RENAME user={} {} -> {}", login, filename, newName);
             return ResponseEntity.ok().build();
 
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorResponse("Unauthorized error", 401));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Ошибка при переименовании файла", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Error rename file", 500));
         }
