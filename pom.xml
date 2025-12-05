@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>a.syrov</groupId>
+    <groupId>vasilev</groupId>
     <artifactId>cloud-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>cloud-service</name>
@@ -39,8 +39,8 @@
         </dependency>
 
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
@@ -79,7 +79,7 @@
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>mysql</artifactId>
+            <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
